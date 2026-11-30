@@ -55,11 +55,11 @@ A production-minded REST API for capturing, deduplicating, and managing Greater 
    *(Use the base Supabase URL without `/rest/v1/`. Never commit `.env.local` or use `NEXT_PUBLIC_`.)*
 3. **Run the SQL migration:**
    Paste [`supabase/migrations/0001_init_leads.sql`](supabase/migrations/0001_init_leads.sql) into your Supabase **SQL Editor** and run it.
-4. **Start the server:**
+4. **Start the local dev server:**
    ```bash
    npm run dev
    ```
-   Base URL: `http://localhost:3000`.
+   Local dev URL: `http://localhost:3000` *(production is live at https://leads-api-beryl.vercel.app)*.
 
 ---
 
