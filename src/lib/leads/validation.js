@@ -147,14 +147,19 @@ const createLeadSchema = z
       .max(200, "name must be 200 characters or fewer."),
     phone: z
       .string({ required_error: "phone is required.", invalid_type_error: "phone must be a string." })
-      .superRefine((val, ctx) => {
+      .transform((val, ctx) => {
         const result = parseCanadianPhone(val);
         if (!result.ok) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             message: result.reason,
           });
+          return z.NEVER;
         }
+        return {
+          phone_e164: result.phone_e164,
+          raw_phone: result.raw_phone,
+        };
       }),
     email: optionalEmailSchema.optional().default(null),
     source: sourceSchema,
@@ -225,17 +230,10 @@ export function validateCreateLeadInput(body) {
     );
   }
 
-  const phoneResult = parseCanadianPhone(result.data.phone);
-  if (!phoneResult.ok) {
-    throw new AppError(400, "VALIDATION_ERROR", "Invalid phone number.", [
-      { field: "phone", message: phoneResult.reason },
-    ]);
-  }
-
   return {
     name: result.data.name,
-    phone_e164: phoneResult.phone_e164,
-    raw_phone: phoneResult.raw_phone,
+    phone_e164: result.data.phone.phone_e164,
+    raw_phone: result.data.phone.raw_phone,
     email: result.data.email,
     source: result.data.source,
     budget: result.data.budget,

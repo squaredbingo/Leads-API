@@ -9,6 +9,8 @@
 
 A production-minded REST API for capturing, deduplicating, and managing Greater Toronto Area (GTA) real estate leads from multiple channels (`website`, `instagram`, `facebook`, `phone`, `referral`).
 
+**Live Base URL:** https://leads-api-beryl.vercel.app *(requires `x-api-key` header on `/api/leads*`)*
+
 ---
 
 ## Endpoints at a Glance
@@ -219,14 +221,6 @@ Response (`200 OK`):
 - **Status Transitions:** `new → contacted | closed_lost`, `contacted → qualified | closed_lost`, `qualified → closed_won | closed_lost`; `closed_won` and `closed_lost` are final. Same-status `PATCH` is a `200` no-op. `update_lead_status_and_note` locks the row (`FOR UPDATE`) so concurrent updates serialize and status + note succeed or fail atomically. Adding a note bumps `leads.updated_at` via an `AFTER INSERT` trigger.
 - **Pagination:** Keyset cursor on `(created_at DESC, id DESC)` (default `20`, max `100`) backed by composite indexes matching `(status, source)` filters. Keeps exact Postgres microsecond timestamp strings instead of converting through JS `Date`. Invalid filters or cursors return `400`.
 - **Database Security:** RLS is enabled on all tables with zero public policies; function `EXECUTE` rights are revoked from `PUBLIC`, `anon`, and `authenticated` and granted only to `service_role`.
-
----
-
-## What Was Skipped / Next Steps
-
-- Per-agent authentication, role-based access, and lead assignment (`agent_id`)
-- Per-key rate limiting (e.g. Upstash Redis) and structured request-ID logging
-- Read endpoint for `lead_submissions` audit history and webhook alerts on duplicate leads
 
 ---
 

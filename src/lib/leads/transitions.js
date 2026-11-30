@@ -8,8 +8,6 @@ export const LEAD_STATUSES = [
   "closed_lost",
 ];
 
-export const OPEN_LEAD_STATUSES = ["new", "contacted", "qualified"];
-
 /** @type {Record<string, readonly string[]>} */
 export const ALLOWED_TRANSITIONS = {
   new: ["contacted", "closed_lost"],

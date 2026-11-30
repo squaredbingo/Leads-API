@@ -245,7 +245,6 @@ describeIntegration("Supabase Postgres integration tests", () => {
   });
 
   it("paginates cleanly with cursor and filters without skipping or duplicating rows", async () => {
-    const batch = [];
     for (let i = 0; i < 4; i++) {
       const raw = syntheticCaPhone(1400 + i);
       const res = await createOrDedupeLead(
@@ -262,7 +261,6 @@ describeIntegration("Supabase Postgres integration tests", () => {
         { supabase }
       );
       createdLeadIds.push(res.lead.id);
-      batch.push(res.lead.id);
     }
 
     const page1 = await listLeads(
