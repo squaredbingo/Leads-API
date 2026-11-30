@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# Environment variables (NEVER commit secrets)
+.env
+.env.local
+.env.*.local
+
+# Testing & coverage
+coverage/
+
+# Logs & OS files
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# TypeScript build info
+tsconfig.tsbuildinfo
+
+# Vercel
+.vercel/
+
+# Supabase local temp
+supabase/.temp/
