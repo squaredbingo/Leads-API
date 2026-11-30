@@ -232,5 +232,7 @@ Response (`200 OK`):
 
 ## AI Usage
 
-- Used an AI coding assistant to help design the schema/RPC boundaries, scaffold the project structure, and draft the unit and integration tests.
-- **What the AI got wrong:** *(To be filled in from my own testing and review.)*
+- Used an AI coding assistant to help design the database schema, validation rules, route handlers, and tests.
+- **What the AI got wrong (and how it was fixed):**
+  1. **Next.js App Router `route.js` export restriction:** The AI initially exported testable handler helpers (`handleCreateLead`, `handleListLeads`, etc.) directly from `src/app/api/leads/route.js` and `src/app/api/leads/[id]/route.js`. In Next.js App Router, `route.js` files may only export HTTP verb handlers (`GET`, `POST`, `PATCH`) and route segment config (`runtime`, `dynamic`), which fails `next build`. Those helpers were moved into [`src/lib/leads/handlers.js`](src/lib/leads/handlers.js).
+  2. **`libphonenumber-js` NANP (`+1`) country-code trap:** Passing `'CA'` to `parsePhoneNumberFromString(input, 'CA')` still marks US numbers (`212-555-0199`) and NANP toll-free numbers (`1-800-555-0199`) as `isValid() === true` (with `country === 'US'`). Relying on `isValid()` alone would silently accept non-Canadian numbers, so [`src/lib/leads/phone.js`](src/lib/leads/phone.js) explicitly enforces `parsed.country === 'CA'` and rejects NANP toll-free area codes (`800`, `888`, `877`, etc.).
