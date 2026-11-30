@@ -65,9 +65,16 @@ A production-minded REST API for capturing, deduplicating, and managing Greater 
 
 ## Running Tests
 
-The test suite intentionally goes beyond happy paths—covering malformed JSON, missing/wrong API keys, fail-closed auth when `API_KEY` is unset, US/toll-free phone rejection, ambiguous budgets (`"850k"`), unknown fields, all 25 status transition pairs, tampered pagination cursors, `404` malformed UUIDs, `500` error sanitization, and concurrent race conditions.
+All automated tests run with **Vitest**. The suite goes beyond happy paths—covering malformed JSON, missing/wrong API keys, fail-closed auth when `API_KEY` is unset, US/toll-free phone rejection, ambiguous budgets (`"850k"`), unknown fields, all 25 status transition pairs, tampered pagination cursors, `404` malformed UUIDs, `500` error sanitization, and concurrent database race conditions.
+
+```bash
+npm test                  # Unit tests only (no database or .env required)
+npm run test:integration  # Integration tests against a separate Supabase test DB
+npm run test:all          # Runs both unit and integration suites
+```
 
 ### 1. Unit Tests (No Database Required — 5 files, 27 tests)
+Run immediately after `npm install`:
 ```bash
 npm test
 ```
@@ -79,13 +86,15 @@ Covers:
 - [`tests/unit/routes.test.js`](tests/unit/routes.test.js): `201` vs `200` duplicate status codes, `400` malformed JSON, `404` malformed/missing UUID, `409` invalid transition, `500` leak-free error envelope
 
 ### 2. Integration Tests (Separate Supabase Test Project)
-1. Create a second free Supabase project (`leads-api-test`) and run [`supabase/migrations/0001_init_leads.sql`](supabase/migrations/0001_init_leads.sql) there.
+*(If `TEST_SUPABASE_URL` and `TEST_SUPABASE_SERVICE_ROLE_KEY` are not set, this suite skips cleanly so `npm run test:all` never fails accidentally.)*
+
+1. Create a second free Supabase project (`leads-api-test`) and run [`supabase/migrations/0001_init_leads.sql`](supabase/migrations/0001_init_leads.sql) in its SQL Editor.
 2. Add `TEST_SUPABASE_URL` and `TEST_SUPABASE_SERVICE_ROLE_KEY` to `.env.local`.
 3. Run:
    ```bash
    npm run test:integration
    ```
-   Tests real Postgres duplicate merging, 5-way concurrent `POST` deduplication, reopening after close, atomic `409` rollback when status+note fail together, concurrent `PATCH` serialization, `updated_at` trigger on notes, and cursor pagination across pages.
+   Verifies real Postgres duplicate merging, 5-way concurrent `POST` deduplication, reopening after close, atomic `409` rollback when status+note fail together, concurrent `PATCH` serialization, `updated_at` trigger on notes, and cursor pagination across pages.
 
 ---
 
